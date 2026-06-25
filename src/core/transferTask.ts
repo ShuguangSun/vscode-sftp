@@ -180,18 +180,23 @@ export default class TransferTask implements Task {
         autoClose: false,
       });
       if (atime && mtime) {
-        try {
-          await targetFs.futimes(
-            uploadFd,
-            Math.floor(atime / 1000),
-            Math.floor(mtime / 1000)
-          );
-        } catch (error) {
-          if (!hasWarnedModifedTimePermission) {
-            hasWarnedModifedTimePermission = true;
-            logger.warn(
-              `Can't set modified time to the file because ${error.message}`
+        const atimeSec = typeof atime === 'number' ? Math.floor(atime / 1000) : parseInt(String(atime), 10);
+        const mtimeSec = typeof mtime === 'number' ? Math.floor(mtime / 1000) : parseInt(String(mtime), 10);
+        
+        if (!isNaN(atimeSec) && !isNaN(mtimeSec)) {
+          try {
+            await targetFs.futimes(
+              uploadFd,
+              atimeSec,
+              mtimeSec
             );
+          } catch (error) {
+            if (!hasWarnedModifedTimePermission) {
+              hasWarnedModifedTimePermission = true;
+              logger.warn(
+                `Can't set modified time to the file because ${error.message}`
+              );
+            }
           }
         }
       }

@@ -2,6 +2,7 @@ import { Uri, window } from 'vscode';
 import logger from '../../logger';
 import { reportError } from '../../helper';
 import { handleCtxFromUri, allHandleCtxFromUri, FileHandlerContext } from '../../fileHandlers';
+import { COMMAND_UPLOAD_FILE_TO_ALL_PROFILES, COMMAND_UPLOAD_FOLDER_TO_ALL_PROFILES } from '../../constants';
 import Command from './command';
 
 interface BaseCommandOption {
@@ -48,9 +49,11 @@ export function createFileCommand(commandOption: FileCommandOption & { name: str
     }
 
     protected async doCommandRun(...args) {
-      if ((this.id === COMMAND_UPLOAD_FILE_TO_ALL_PROFILES || this.id === COMMAND_UPLOAD_FOLDER_TO_ALL_PROFILES) 
-        && await window.showInformationMessage('Are you sure you want to upload to all profiles?', 'Yes', 'No').then(answer => answer !== 'Yes')) {
-        return;
+      if (this.id === COMMAND_UPLOAD_FILE_TO_ALL_PROFILES || this.id === COMMAND_UPLOAD_FOLDER_TO_ALL_PROFILES) {
+        const answer = await window.showInformationMessage('Are you sure you want to upload to all profiles?', 'Yes', 'No');
+        if (answer !== 'Yes') {
+          return;
+        }
       }
       
       const target = await commandOption.getFileTarget(...args);
@@ -82,9 +85,11 @@ export function createFileMultiCommand(commandOption: FileCommandOption & { name
     }
 
     protected async doCommandRun(...args) {
-      if ((this.id === COMMAND_UPLOAD_FILE_TO_ALL_PROFILES || this.id === COMMAND_UPLOAD_FOLDER_TO_ALL_PROFILES) 
-        && await window.showInformationMessage('Are you sure you want to upload to all profiles?', 'Yes', 'No').then(answer => answer !== 'Yes')) {
-        return;
+      if (this.id === COMMAND_UPLOAD_FILE_TO_ALL_PROFILES || this.id === COMMAND_UPLOAD_FOLDER_TO_ALL_PROFILES) {
+        const answer = await window.showInformationMessage('Are you sure you want to upload to all profiles?', 'Yes', 'No');
+        if (answer !== 'Yes') {
+          return;
+        }
       }
       
       const target = await commandOption.getFileTarget(...args);

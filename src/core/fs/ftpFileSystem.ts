@@ -122,7 +122,12 @@ export default class FTPFileSystem extends RemoteFileSystem {
   futimes(fd: FtpFileHandle, _atime: number, mtime: number): Promise<void> {
     if (!this._supportMFMT) return Promise.resolve();
 
-    return this.atomicSetLastMod(fd.path, new Date(mtime * 1000)).catch(_ => {
+    const mtimeNum = typeof mtime === 'number' ? mtime : parseInt(String(mtime), 10);
+    if (isNaN(mtimeNum)) {
+      return Promise.resolve();
+    }
+
+    return this.atomicSetLastMod(fd.path, new Date(mtimeNum * 1000)).catch(_ => {
       logger.info('Don\'t Support MFMT');
       this._supportMFMT = false;
     });

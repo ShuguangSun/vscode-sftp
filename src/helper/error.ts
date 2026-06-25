@@ -17,5 +17,4 @@ export function reportError(err: Error | string, ctx?: string) {
       output.show();
     }
   });
-  return;
 }

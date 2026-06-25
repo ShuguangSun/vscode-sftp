@@ -97,7 +97,7 @@ async function handleCommand(hint: any) {
 
   await Promise.all(creates.concat(uploads).map(change => {
     try {
-      uploadFile(change.uri)
+      return uploadFile(change.uri);
     } catch (e) {
       logger.error('Upload failed.', e);
     }
@@ -105,7 +105,7 @@ async function handleCommand(hint: any) {
   await Promise.all(
     renames.map(change => {
       try {
-        renameRemote(change.originalUri, { originPath: change.renameUri!.fsPath });
+        return renameRemote(change.originalUri, { originPath: change.renameUri!.fsPath });
       } catch (e) {
         logger.error('Rename failed.', e);
       }
@@ -113,7 +113,7 @@ async function handleCommand(hint: any) {
   );
   await Promise.all(deletes.map(change => {
     try {
-      removeRemote(change.uri)
+      return removeRemote(change.uri);
     } catch (e) {
       logger.error('Deletion failed.', e);
     }

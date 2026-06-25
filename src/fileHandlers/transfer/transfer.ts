@@ -57,9 +57,15 @@ function getAltDirection(direction: TransferDirection) {
     : TransferDirection.LOCAL_TO_REMOTE;
 }
 
+function toSafeMtime(mtime: number | string): number {
+  return typeof mtime === 'number' ? mtime : parseInt(String(mtime), 10) || 0;
+}
+
 function isFileModified(a: FileEntry, b: FileEntry): boolean {
-  // compare time at seconds
-  return Math.floor(a.mtime / 1000) !== Math.floor(b.mtime / 1000) || a.size !== b.size;
+  const aMtime = toSafeMtime(a.mtime);
+  const bMtime = toSafeMtime(b.mtime);
+  
+  return Math.floor(aMtime / 1000) !== Math.floor(bMtime / 1000) || a.size !== b.size;
 }
 
 function toHash<T, R = T>(items: T[], key: string, transform?: (a: T) => R): { [key: string]: R } {
@@ -255,7 +261,7 @@ async function _sync(
           case FileType.SymbolicLink:
             if (transferOption.bothDiretions) {
               // from new to old
-              if (desFile.mtime > srcFile.mtime) {
+              if (toSafeMtime(desFile.mtime) > toSafeMtime(srcFile.mtime)) {
                 from = desFile;
                 to = srcFile;
                 direction = altDirection;
@@ -263,7 +269,7 @@ async function _sync(
             }
 
             if (transferOption.update) {
-              if (from.mtime <= to.mtime) {
+              if (toSafeMtime(from.mtime) <= toSafeMtime(to.mtime)) {
                 return;
               }
             }

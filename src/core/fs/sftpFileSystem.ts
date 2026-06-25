@@ -34,12 +34,15 @@ export default class SFTPFileSystem extends RemoteFileSystem {
   }
 
   toFileStat(stat): FileStats {
+    const mtime = typeof stat.mtime === 'number' ? stat.mtime : parseInt(String(stat.mtime), 10) || 0;
+    const atime = typeof stat.atime === 'number' ? stat.atime : parseInt(String(stat.atime), 10) || 0;
+    
     return {
       type: FileSystem.getFileTypecharacter(stat),
       mode: toSimpleFileMode(stat.mode), // tslint:disable-line:no-bitwise
       size: stat.size,
-      mtime: this.toLocalTime(stat.mtime * 1000),
-      atime: this.toLocalTime(stat.atime * 1000),
+      mtime: this.toLocalTime(mtime * 1000),
+      atime: this.toLocalTime(atime * 1000),
     };
   }
 
