@@ -2,11 +2,11 @@
   "name": "sftp",
   "displayName": "SFTP",
   "description": "SFTP/FTP sync",
-  "version": "1.16.3",
+  "version": "1.16.4",
   "publisher": "Natizyskunk",
   "author": "Natizyskunk <natan.fourie@hotmail.fr> (https://github.com/Natizyskunk)",
   "engines": {
-    "vscode": "^1.64.2"
+    "vscode": "^1.74.0"
   },
   "bugs": {
     "url": "https://github.com/Natizyskunk/vscode-sftp/issues",
@@ -52,6 +52,14 @@
         }
       ]
     },
+    "submenus": [
+      { "id": "sftp.main", "label": "SFTP" },
+      { "id": "sftp.upload", "label": "Upload" },
+      { "id": "sftp.download", "label": "Download" },
+      { "id": "sftp.sync", "label": "Sync" },
+      { "id": "sftp.upload.remote", "label": "Upload" },
+      { "id": "sftp.download.remote", "label": "Download" }
+    ],
     "configuration": {
       "type": "object",
       "title": "sftp configuration",
@@ -451,72 +459,117 @@
       ],
       "explorer/context": [
         {
-          "command": "sftp.revealInRemoteExplorer",
+          "submenu": "sftp.main",
           "group": "navigation@20",
           "when": "sftp.enabled && !explorerResourceIsRoot"
+        }
+      ],
+      "sftp.main": [
+        {
+          "command": "sftp.upload.file",
+          "group": "1_upload@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
+        },
+        {
+          "submenu": "sftp.upload",
+          "group": "1_upload@2",
+          "when": "sftp.enabled"
+        },
+        {
+          "command": "sftp.download.file",
+          "group": "2_download@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
+        },
+        {
+          "submenu": "sftp.download",
+          "group": "2_download@2",
+          "when": "sftp.enabled"
+        },
+        {
+          "submenu": "sftp.sync",
+          "group": "3_sync@1",
+          "when": "sftp.enabled && explorerResourceIsFolder"
         },
         {
           "command": "sftp.diff",
-          "group": "3_compare",
-          "when": "sftp.enabled && !explorerResourceIsRoot && !explorerResourceIsFolder"
+          "group": "4_misc@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
         },
         {
+          "command": "sftp.revealInRemoteExplorer",
+          "group": "4_misc@2",
+          "when": "sftp.enabled"
+        }
+      ],
+      "sftp.upload": [
+        {
+          "command": "sftp.upload.file",
+          "group": "1_normal@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.upload.folder",
+          "group": "1_normal@2",
+          "when": "sftp.enabled && explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.forceUpload",
+          "group": "2_force@1",
+          "when": "sftp.enabled"
+        },
+        {
+          "command": "sftp.upload.file.to.allProfiles",
+          "group": "3_allProfiles@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.upload.folder.to.allProfiles",
+          "group": "3_allProfiles@2",
+          "when": "sftp.enabled && explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.forceUpload.to.allProfiles",
+          "group": "4_forceAll@1",
+          "when": "sftp.enabled"
+        }
+      ],
+      "sftp.download": [
+        {
+          "command": "sftp.download.file",
+          "group": "1_normal@1",
+          "when": "sftp.enabled && !explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.download.folder",
+          "group": "1_normal@2",
+          "when": "sftp.enabled && explorerResourceIsFolder"
+        },
+        {
+          "command": "sftp.forceDownload",
+          "group": "2_force@1",
+          "when": "sftp.enabled"
+        }
+      ],
+      "sftp.sync": [
+        {
           "command": "sftp.sync.localToRemote",
-          "group": "sftp.sync@1",
+          "group": "1_sync@1",
           "when": "sftp.enabled && explorerResourceIsFolder"
         },
         {
           "command": "sftp.sync.remoteToLocal",
-          "group": "sftp.sync@2",
+          "group": "1_sync@2",
           "when": "sftp.enabled && explorerResourceIsFolder"
         },
         {
           "command": "sftp.sync.bothDirections",
-          "group": "sftp.sync@3",
-          "when": "sftp.enabled && explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.upload.file",
-          "group": "sftp.trans@1",
-          "when": "sftp.enabled && !explorerResourceIsRoot && !explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.upload.folder",
-          "group": "sftp.trans@1",
-          "alt": "sftp.forceUpload",
-          "when": "sftp.enabled && explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.upload.file.to.allProfiles",
-          "group": "sftp.trans@1",
-          "when": "sftp.enabled && !explorerResourceIsRoot && !explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.upload.folder.to.allProfiles",
-          "group": "sftp.trans@1",
-          "alt": "sftp.forceUpload.to.allProfiles",
-          "when": "sftp.enabled && explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.download.file",
-          "group": "sftp.trans@2",
-          "when": "sftp.enabled && !explorerResourceIsRoot && !explorerResourceIsFolder"
-        },
-        {
-          "command": "sftp.download.folder",
-          "group": "sftp.trans@2",
-          "alt": "sftp.forceDownload",
+          "group": "1_sync@3",
           "when": "sftp.enabled && explorerResourceIsFolder"
         }
       ],
       "editor/context": [
         {
           "command": "sftp.upload.file",
-          "group": "sftp.trans@1",
-          "when": "sftp.enabled && resourceScheme == file"
-        },
-        {
-          "command": "sftp.upload.file.to.allProfiles",
           "group": "sftp.trans@1",
           "when": "sftp.enabled && resourceScheme == file"
         },
@@ -569,6 +622,21 @@
           "when": "view == remoteExplorer && viewItem == root"
         },
         {
+          "submenu": "sftp.upload.remote",
+          "group": "3_trans@1",
+          "when": "view == remoteExplorer && viewItem != root"
+        },
+        {
+          "command": "sftp.download.file",
+          "group": "3_trans@2",
+          "when": "view == remoteExplorer && viewItem == file"
+        },
+        {
+          "submenu": "sftp.download.remote",
+          "group": "3_trans@3",
+          "when": "view == remoteExplorer && viewItem != root"
+        },
+        {
           "command": "sftp.remoteExplorer.editInLocal",
           "group": "2_files",
           "when": "view == remoteExplorer && viewItem == file && !config.sftp.downloadWhenOpenInRemoteExplorer"
@@ -582,39 +650,6 @@
           "command": "sftp.revealInExplorer",
           "group": "2_files",
           "when": "view == remoteExplorer && viewItem != root"
-        },
-        {
-          "command": "sftp.upload.folder",
-          "group": "3_trans@1",
-          "alt": "sftp.forceUpload",
-          "when": "sftp.enabled && viewItem != file"
-        },
-        {
-          "command": "sftp.upload.file",
-          "group": "3_trans@1",
-          "when": "view == remoteExplorer && viewItem != root && viewItem == file"
-        },
-        {
-          "command": "sftp.upload.folder.to.allProfiles",
-          "group": "3_trans@1",
-          "alt": "sftp.forceUpload.to.allProfiles",
-          "when": "sftp.enabled && viewItem != file"
-        },
-        {
-          "command": "sftp.upload.file.to.allProfiles",
-          "group": "3_trans@1",
-          "when": "view == remoteExplorer && viewItem != root && viewItem == file"
-        },
-        {
-          "command": "sftp.download.folder",
-          "group": "3_trans@2",
-          "alt": "sftp.forceDownload",
-          "when": "sftp.enabled && viewItem != file"
-        },
-        {
-          "command": "sftp.download.file",
-          "group": "3_trans@2",
-          "when": "view == remoteExplorer && viewItem != root && viewItem == file"
         },
         {
           "command": "sftp.delete.remote",
@@ -639,7 +674,56 @@
         {
           "command": "sftp.download.folder",
           "group": "inline",
-          "when": "sftp.enabled && view == remoteExplorer && viewItem == folder"
+          "when": "view == remoteExplorer && viewItem == folder"
+        }
+      ],
+      "sftp.upload.remote": [
+        {
+          "command": "sftp.upload.file",
+          "group": "1_normal@1",
+          "when": "view == remoteExplorer && viewItem == file"
+        },
+        {
+          "command": "sftp.upload.folder",
+          "group": "1_normal@2",
+          "when": "view == remoteExplorer && viewItem != file"
+        },
+        {
+          "command": "sftp.forceUpload",
+          "group": "2_force@1",
+          "when": "view == remoteExplorer && viewItem != root"
+        },
+        {
+          "command": "sftp.upload.file.to.allProfiles",
+          "group": "3_allProfiles@1",
+          "when": "view == remoteExplorer && viewItem == file"
+        },
+        {
+          "command": "sftp.upload.folder.to.allProfiles",
+          "group": "3_allProfiles@2",
+          "when": "view == remoteExplorer && viewItem != file"
+        },
+        {
+          "command": "sftp.forceUpload.to.allProfiles",
+          "group": "4_forceAll@1",
+          "when": "view == remoteExplorer && viewItem != root"
+        }
+      ],
+      "sftp.download.remote": [
+        {
+          "command": "sftp.download.file",
+          "group": "1_normal@1",
+          "when": "view == remoteExplorer && viewItem == file"
+        },
+        {
+          "command": "sftp.download.folder",
+          "group": "1_normal@2",
+          "when": "view == remoteExplorer && viewItem != file"
+        },
+        {
+          "command": "sftp.forceDownload",
+          "group": "2_force@1",
+          "when": "view == remoteExplorer && viewItem != root"
         }
       ],
       "scm/title": [
